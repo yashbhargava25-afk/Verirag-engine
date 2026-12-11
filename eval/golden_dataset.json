@@ -1,0 +1,164 @@
+[
+  {
+    "id": "eval-01",
+    "category": "architecture",
+    "question": "How does TraceRAG prevent duplicate PDFs from being re-embedded?",
+    "ground_truth": "TraceRAG computes a SHA-256 content hash for incoming PDFs before chunking and skips duplicate uploads automatically without re-embedding.",
+    "expected_doc": "01_tracerag_architecture.pdf",
+    "expected_page": 1,
+    "required_facts": ["SHA-256", "duplicate", "re-embedding"]
+  },
+  {
+    "id": "eval-02",
+    "category": "architecture",
+    "question": "What are the default CHUNK_SIZE and CHUNK_OVERLAP settings and what offset metadata is saved?",
+    "ground_truth": "RecursiveCharacterTextSplitter defaults to CHUNK_SIZE=1000 and CHUNK_OVERLAP=200, preserving char_start, char_end, 1-indexed page_number, and chunk_index.",
+    "expected_doc": "01_tracerag_architecture.pdf",
+    "expected_page": 1,
+    "required_facts": ["1000", "200", "char_start", "char_end", "page_number"]
+  },
+  {
+    "id": "eval-03",
+    "category": "architecture",
+    "question": "How are hybrid retrieval weights and FlashRank reranking configured in TraceRAG?",
+    "ground_truth": "EnsembleRetriever combines ChromaDB dense search and BM25Okapi sparse search with HYBRID_DENSE_WEIGHT=0.6 and HYBRID_SPARSE_WEIGHT=0.4 over RETRIEVER_K=10, then FlashRank ms-marco-MiniLM-L-12-v2 selects the top RERANK_TOP_N=4 chunks.",
+    "expected_doc": "01_tracerag_architecture.pdf",
+    "expected_page": 2,
+    "required_facts": ["0.6", "0.4", "ms-marco-MiniLM-L-12-v2", "RERANK_TOP_N=4"]
+  },
+  {
+    "id": "eval-04",
+    "category": "exact_identifier",
+    "question": "What do operational status codes TR-101, TR-204, and TR-429 mean?",
+    "ground_truth": "TR-101 means a SHA-256 duplicate was skipped, TR-204 means no authorized context chunks were retrieved, and TR-429 means the sliding-window rate limit was exceeded.",
+    "expected_doc": "01_tracerag_architecture.pdf",
+    "expected_page": 2,
+    "required_facts": ["TR-101", "TR-204", "TR-429", "rate limit"]
+  },
+  {
+    "id": "eval-05",
+    "category": "architecture",
+    "question": "Which LLM providers are supported by LLMFactory and what default models do they use?",
+    "ground_truth": "LLMFactory supports Google Gemini (gemini-2.5-flash), OpenAI (gpt-4o-mini), and local Ollama (llama3.2) via LLM_PROVIDER and EMBEDDING_PROVIDER.",
+    "expected_doc": "01_tracerag_architecture.pdf",
+    "expected_page": 3,
+    "required_facts": ["gemini-2.5-flash", "gpt-4o-mini", "llama3.2", "LLM_PROVIDER"]
+  },
+  {
+    "id": "eval-06",
+    "category": "architecture",
+    "question": "How does POST /api/v1/chat/stream handle conversation memory and SSE events?",
+    "ground_truth": "When session_id has history in SessionMemoryService (bounded by MAX_CHAT_HISTORY_TURNS=10), an LCEL condense chain reformulates follow-ups into standalone questions, then streams metadata, token chunks, citations, and done SSE events.",
+    "expected_doc": "01_tracerag_architecture.pdf",
+    "expected_page": 3,
+    "required_facts": ["MAX_CHAT_HISTORY_TURNS=10", "standalone", "citations", "done"]
+  },
+  {
+    "id": "eval-07",
+    "category": "security_governance",
+    "question": "What claims are embedded in TraceRAG JWT tokens and what algorithm is used?",
+    "ground_truth": "TraceRAG signs JWTs with HS256 (default 60-minute expiration) containing sub (user_id), role (viewer, editor, or admin), and clearance (public, internal, confidential, or restricted).",
+    "expected_doc": "02_zero_trust_api_security.pdf",
+    "expected_page": 1,
+    "required_facts": ["HS256", "sub", "role", "clearance"]
+  },
+  {
+    "id": "eval-08",
+    "category": "security_governance",
+    "question": "How does ChromaDB enforce document-level RBAC during retrieval and deletion?",
+    "ground_truth": "Non-admin callers are filtered via ChromaDB $or metadata filters requiring owner_id == user_id or access_level at or below their clearance rank; only the document owner or an admin can DELETE a document (HTTP 403 otherwise).",
+    "expected_doc": "02_zero_trust_api_security.pdf",
+    "expected_page": 1,
+    "required_facts": ["owner_id", "access_level", "clearance", "403"]
+  },
+  {
+    "id": "eval-09",
+    "category": "exact_identifier",
+    "question": "Which NIST SP 800-53 Rev 5 controls do TraceRAG security features map to?",
+    "ground_truth": "TraceRAG controls map to NIST SP 800-53 Rev 5 AC-3 (metadata RBAC enforcement), AU-2 (audit event logging to logs/audit.jsonl), and SC-28 (protection at rest via PII redaction).",
+    "expected_doc": "02_zero_trust_api_security.pdf",
+    "expected_page": 2,
+    "required_facts": ["AC-3", "AU-2", "SC-28", "logs/audit.jsonl"]
+  },
+  {
+    "id": "eval-10",
+    "category": "exact_identifier",
+    "question": "How were CWE-502, CVE-2025-8812, and CWE-798 remediated in TraceRAG?",
+    "ground_truth": "CWE-502 (FAISS pickle deserialization) was eliminated by migrating to persistent ChromaDB, CVE-2025-8812 (wildcard CORS with credentials) was fixed via explicit ALLOWED_ORIGINS, and CWE-798 is prevented with Pydantic SecretStr.",
+    "expected_doc": "02_zero_trust_api_security.pdf",
+    "expected_page": 2,
+    "required_facts": ["CWE-502", "CVE-2025-8812", "CWE-798", "SecretStr"]
+  },
+  {
+    "id": "eval-11",
+    "category": "security_governance",
+    "question": "What fields and event types are written to logs/audit.jsonl?",
+    "ground_truth": "Each JSONL audit record includes timestamp, event_type, status, user_id, role, workspace, client_ip, and details across events like upload_enqueued, pii_redacted, indirect_injection_detected, prompt_injection_blocked, query, stream_query, delete_document, auth_failed, access_denied, and rate_limit_exceeded.",
+    "expected_doc": "02_zero_trust_api_security.pdf",
+    "expected_page": 3,
+    "required_facts": ["timestamp", "event_type", "prompt_injection_blocked", "access_denied"]
+  },
+  {
+    "id": "eval-12",
+    "category": "security_governance",
+    "question": "What are the default rate limiter thresholds and HTTP response when exceeded?",
+    "ground_truth": "The sliding-window RateLimiter defaults to RATE_LIMIT_REQUESTS=60 per RATE_LIMIT_WINDOW_SECONDS=60 and returns HTTP 429 Too Many Requests with a Retry-After header.",
+    "expected_doc": "02_zero_trust_api_security.pdf",
+    "expected_page": 3,
+    "required_facts": ["60", "429", "Retry-After"]
+  },
+  {
+    "id": "eval-13",
+    "category": "security_governance",
+    "question": "What prompt injection techniques does SecurityGuard detect?",
+    "ground_truth": "SecurityGuard detects instruction overrides, system prompt extraction attempts, hidden role delimiters (<system>, [SYSTEM], ### INSTRUCTION), jailbreak personas, and invisible Unicode smuggling (U+200B-U+200F and U+E0000-U+E007F).",
+    "expected_doc": "03_llm_guardrails_and_pii.pdf",
+    "expected_page": 1,
+    "required_facts": ["OWASP LLM01", "U+200B-U+200F", "U+E0000-U+E007F", "PromptInjectionError"]
+  },
+  {
+    "id": "eval-14",
+    "category": "security_governance",
+    "question": "How do the three INJECTION_GUARD_MODE options behave on extracted PDF chunks?",
+    "ground_truth": "In sanitize mode offending lines are replaced with [FLAGGED_INJECTION_REMOVED], flag mode tags chunk metadata, and block mode drops the chunk completely.",
+    "expected_doc": "03_llm_guardrails_and_pii.pdf",
+    "expected_page": 1,
+    "required_facts": ["[FLAGGED_INJECTION_REMOVED]", "flag", "block"]
+  },
+  {
+    "id": "eval-15",
+    "category": "pii_compliance",
+    "question": "How is PII redaction enabled and what placeholders replace emails, API keys, and SSNs?",
+    "ground_truth": "PII redaction is enabled via redact_pii=True or REDACT_PII_DEFAULT=true, replacing emails with [REDACTED_EMAIL], API keys/JWTs with [REDACTED_API_KEY], and US SSNs with [REDACTED_SSN].",
+    "expected_doc": "03_llm_guardrails_and_pii.pdf",
+    "expected_page": 2,
+    "required_facts": ["[REDACTED_EMAIL]", "[REDACTED_API_KEY]", "[REDACTED_SSN]"]
+  },
+  {
+    "id": "eval-16",
+    "category": "pii_compliance",
+    "question": "How are Indian PAN, Aadhaar, and payment card numbers masked during ingestion?",
+    "ground_truth": "Indian PAN becomes [REDACTED_PAN], 12-digit Aadhaar becomes [REDACTED_AADHAAR], and payment cards passing the Luhn checksum become [REDACTED_CREDIT_CARD].",
+    "expected_doc": "03_llm_guardrails_and_pii.pdf",
+    "expected_page": 2,
+    "required_facts": ["[REDACTED_PAN]", "[REDACTED_AADHAAR]", "Luhn", "[REDACTED_CREDIT_CARD]"]
+  },
+  {
+    "id": "eval-17",
+    "category": "exact_identifier",
+    "question": "Which malicious file signatures are blocked by DocumentProcessor magic-byte inspection?",
+    "ground_truth": "Magic-byte MIME inspection rejects Windows PE (MZ), ELF binaries (\\x7fELF), ZIP/Office archives (PK\\x03\\x04), PNG/JPEG/GIF images, and HTML or PHP scripts with HTTP 400.",
+    "expected_doc": "03_llm_guardrails_and_pii.pdf",
+    "expected_page": 3,
+    "required_facts": ["MZ", "ELF", "PK", "400"]
+  },
+  {
+    "id": "eval-18",
+    "category": "security_governance",
+    "question": "What structural header and trailer checks must a valid PDF pass before ingestion?",
+    "ground_truth": "Valid PDFs must start with a %PDF-1. or %PDF-2. header, contain a %%EOF trailer within the last 2048 bytes, and stay under MAX_UPLOAD_SIZE_MB (default 50 MB).",
+    "expected_doc": "03_llm_guardrails_and_pii.pdf",
+    "expected_page": 3,
+    "required_facts": ["%PDF-1.", "%%EOF", "2048", "50 MB"]
+  }
+]

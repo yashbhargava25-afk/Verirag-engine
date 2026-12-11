@@ -1,0 +1,1 @@
+"""TraceRAG FastAPI application package."""

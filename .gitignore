@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Environment & local tools
+.env
+.venv
+.python-version
+note.txt
+uv.lock
+
+# Persistent vector stores, logs & staged uploads
+chroma_db/
+logs/
+data/vector_store/
+data/uploads/
